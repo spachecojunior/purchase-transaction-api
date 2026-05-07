@@ -56,6 +56,19 @@ With the application running:
 - Swagger UI: [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
 - OpenAPI JSON: [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
 
+## Postman Collection
+
+To make API validation easier, version the Postman assets inside the repository:
+
+- Collection: `postman/collection/purchase-transaction-api.postman_collection.json`
+- Environment template (optional): `postman/environment/local.postman_environment.template.json`
+
+How to import:
+
+1. Open Postman and click **Import**.
+2. Select the JSON file from the `postman/collection` folder.
+3. (Optional) Import the environment template and set `baseUrl` (for example, `http://localhost:8080`).
+
 ## Exposed Endpoints
 
 Base URL: `http://localhost:8080`
