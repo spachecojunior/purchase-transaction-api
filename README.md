@@ -1,5 +1,6 @@
 # Purchase Transaction API
 
+
 Spring Boot microservice to:
 
 - store purchase transactions in USD;
