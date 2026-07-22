@@ -71,3 +71,4 @@ jobs:
       - name: Deploy Kubernetes
         run: |
           KUBECONFIG=kubeconfig.yaml kubectl apply -f k3s/app-purchase-transaction.yml
+          
