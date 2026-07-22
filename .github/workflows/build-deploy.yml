@@ -1,0 +1,73 @@
+name: CI/CD Purchase API
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Run tests
+        run: ./gradlew test
+
+
+  build-and-deploy:
+    name: Build, Push and Deploy
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+
+      - name: Login Container Registry
+        run: |
+          echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login \
+          ${{ secrets.REGISTRY_SERVER }} \
+          -u "${{ secrets.REGISTRY_USER }}" \
+          --password-stdin
+
+
+      - name: Build Docker image
+        run: |
+          docker build \
+          -t ${{ secrets.REGISTRY_SERVER }}/purchase-api/purchase-api:${{ github.sha }} .
+
+
+      - name: Push Docker image
+        run: |
+          docker push \
+          ${{ secrets.REGISTRY_SERVER }}/purchase-api/purchase-api:${{ github.sha }}
+
+
+      - name: Configure kubeconfig
+        run: |
+          echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > kubeconfig.yaml
+
+
+      - name: Replace image placeholder
+        run: |
+          sed -i \
+          "s|DOCKER_IMAGE_PLACEHOLDER|${{ secrets.REGISTRY_SERVER }}/purchase-api/purchase-api:${{ github.sha }}|g" \
+          k3s/app-purchase-transaction.yml
+
+
+      - name: Deploy Kubernetes
+        run: |
+          KUBECONFIG=kubeconfig.yaml kubectl apply -f k3s/app-purchase-transaction.yml
